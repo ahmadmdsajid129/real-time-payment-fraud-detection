@@ -157,8 +157,8 @@ class RedisStateManager:
         item_dict = {
             "timestamp": ts,
             "amount": float(txn_payload["amount"]),
-            "lat": float(txn_payload["lat"]),
-            "lon": float(txn_payload["lon"]),
+            "lat": float(txn_payload.get("lat") or 0.0),
+            "lon": float(txn_payload.get("lon") or 0.0),
             "country": country,
             "city": str(txn_payload.get("city", "")),
             "merchant_id": str(txn_payload.get("merchant_id", "")),

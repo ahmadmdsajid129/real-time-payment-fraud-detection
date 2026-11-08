@@ -9,8 +9,12 @@ from datetime import datetime, timezone
 import json
 import logging
 import os
+import sys
 import time
 from typing import Dict, Any, Optional
+
+# Ensure repository root is on sys.path
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../../")))
 
 import pandas as pd
 from ml.src.features.feature_extractor import FeatureExtractor
@@ -76,8 +80,8 @@ class FeatureEnrichmentWorker:
                 **h,
                 "timestamp": h_ts,
                 "amount": float(h["amount"]),
-                "lat": float(h["lat"]),
-                "lon": float(h["lon"]),
+                "lat": float(h.get("lat") or 0.0),
+                "lon": float(h.get("lon") or 0.0),
                 "device_id": str(h.get("device_id", "")),
                 "country": str(h.get("country", "")),
                 "city": str(h.get("city", "")),

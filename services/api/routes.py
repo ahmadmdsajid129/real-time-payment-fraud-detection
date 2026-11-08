@@ -228,6 +228,7 @@ def get_transaction_detail(transaction_id: str, db: Session = Depends(get_db)):
         inference_latency_ms=pred.inference_latency_ms if pred else None,
         triggered_rules=decision.triggered_rules if decision else [],
         shap_positive_drivers=pred.shap_positive_drivers if pred else [],
+        shap_negative_drivers=pred.shap_negative_drivers if pred else [],
     )
 
 
@@ -240,8 +241,15 @@ def get_transaction_explanation(transaction_id: str, db: Session = Depends(get_d
         raise HTTPException(status_code=404, detail=f"Explanation for {transaction_id} not found")
 
     pred = txn.prediction
-    pos = [FeatureAttribution(feature=d["feature"], impact=d["impact"]) for d in (pred.shap_positive_drivers or [])]
-    neg = [FeatureAttribution(feature=d["feature"], impact=d["impact"]) for d in (pred.shap_negative_drivers or [])]
+    def parse_driver(d):
+        if isinstance(d, dict):
+            return FeatureAttribution(feature=str(d.get("feature", "Feature")), impact=float(d.get("impact", 0.0)))
+        if isinstance(d, (list, tuple)) and len(d) >= 2:
+            return FeatureAttribution(feature=str(d[0]), impact=float(d[1]))
+        return None
+
+    pos = [p for p in (parse_driver(d) for d in (pred.shap_positive_drivers or [])) if p is not None]
+    neg = [p for p in (parse_driver(d) for d in (pred.shap_negative_drivers or [])) if p is not None]
 
     return ExplanationResponse(
         transaction_id=transaction_id,
@@ -266,9 +274,16 @@ def get_customer_profile(customer_id: str, db: Session = Depends(get_db)):
     now_epoch = datetime.now(timezone.utc).timestamp()
     hist = state_manager.get_customer_history(customer_id, before_timestamp_epoch=now_epoch + 1.0)
 
-    count_1h = sum(1 for h in hist if (now_epoch - datetime.fromisoformat(str(h["timestamp"]).replace("Z", "+00:00")).timestamp()) <= 3600.0) if hist else 0
+    def parse_epoch(ts_val):
+        if isinstance(ts_val, (int, float)):
+            return float(ts_val)
+        if isinstance(ts_val, datetime):
+            return ts_val.timestamp()
+        return datetime.fromisoformat(str(ts_val).replace("Z", "+00:00")).timestamp()
+
+    count_1h = sum(1 for h in hist if 0.0 <= (now_epoch - parse_epoch(h["timestamp"])) <= 3600.0) if hist else 0
     count_24h = len(hist)
-    amt_1h = sum(float(h["amount"]) for h in hist if (now_epoch - datetime.fromisoformat(str(h["timestamp"]).replace("Z", "+00:00")).timestamp()) <= 3600.0) if hist else 0.0
+    amt_1h = sum(float(h["amount"]) for h in hist if 0.0 <= (now_epoch - parse_epoch(h["timestamp"])) <= 3600.0) if hist else 0.0
 
     return CustomerProfileResponse(
         customer_id=customer_id,
@@ -307,7 +322,7 @@ def get_dashboard_summary(db: Session = Depends(get_db)):
             review=metrics["review_count"],
             blocked=metrics["blocked_count"],
         ),
-        p95_latency_ms=12.4,
+        p95_latency_ms=metrics.get("p95_latency_ms", 0.0),
     )
 
 

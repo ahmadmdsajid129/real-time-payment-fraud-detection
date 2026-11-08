@@ -9,6 +9,7 @@ Strict Rule: Synthetic identifiers are used throughout. Zero real credentials.
 from datetime import datetime, timedelta, timezone
 import random
 import math
+import time
 from typing import List, Dict, Tuple, Optional
 import numpy as np
 import pandas as pd
@@ -143,14 +144,19 @@ class TransactionGenerator:
 
     def generate_single_transaction(
         self,
-        transaction_id: str,
-        timestamp: datetime,
+        transaction_id: Optional[str] = None,
+        timestamp: Optional[datetime] = None,
         customer_id: Optional[str] = None,
         force_scenario: Optional[FraudScenario] = None,
     ) -> TransactionPayload:
         """Generates a single valid transaction, either normal or injecting a fraud scenario."""
         if not self.customers:
             self.generate_population(num_customers=500, num_merchants=50)
+
+        if transaction_id is None:
+            transaction_id = f"TXN-SYNTH-{int(time.time() * 1000)}-{self.rng.randint(100, 999)}"
+        if timestamp is None:
+            timestamp = datetime.now(timezone.utc)
 
         cust = self.customers[customer_id] if customer_id else self.rng.choice(list(self.customers.values()))
         

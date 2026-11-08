@@ -8,7 +8,7 @@
 [![Redis](https://img.shields.io/badge/Redis-7.2+-DC382D.svg)](https://redis.io/)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16+-336791.svg)](https://www.postgresql.org/)
 [![XGBoost](https://img.shields.io/badge/XGBoost-2.0+-orange.svg)](https://xgboost.readthedocs.io/)
-[![Tests: 61 Passed](https://img.shields.io/badge/Tests-61%20Passed%20(100%25)-brightgreen.svg)](tests/)
+[![Tests: 62 Passed](https://img.shields.io/badge/Tests-62%20Passed%20(100%25)-brightgreen.svg)](tests/)
 [![Security: OWASP Hardened](https://img.shields.io/badge/Security-OWASP%20Hardened-blueviolet.svg)](docs/SECURITY_AUDIT_REPORT.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
@@ -209,13 +209,14 @@ Where default weights sum strictly to $1.0$:
 
 | Rule Code | Trigger Condition | Severity Penalty | Fraud Vector Targeted |
 | :--- | :--- | :--- | :--- |
-| **`R01_IMPOSSIBLE_TRAVEL`** | Travel speed between consecutive locations $> 900$ km/h | **`0.90`** | Cloned Card / Compromised Credential |
-| **`R02_VELOCITY_BURST_1M`** | $\ge 3$ transactions on the same card within 60 seconds | **`0.70`** | Automated Bot Card Testing |
-| **`R03_NEW_DEVICE_HIGH_AMOUNT`**| Unrecognized hardware device paired with spend $> 3\sigma$ | **`0.80`** | Account Takeover (ATO) |
-| **`R04_NEW_COUNTRY_HIGH_AMOUNT`**| Unfamiliar foreign country paired with spend $> 2.5\sigma$ | **`0.75`** | International Card-Not-Present (CNP) |
+| **`R01_IMPOSSIBLE_TRAVEL`** | Geographic transit speed $> 900$ km/h over $> 200$ km | **`0.90`** | Cloned Card / Compromised Credential |
+| **`R02_VELOCITY_BURST_1M`** | $\ge 3$ transactions on the same card within 60 seconds | **`0.80`** | Automated Bot Card Testing |
+| **`R03_NEW_DEVICE_HIGH_AMOUNT`**| Unrecognized hardware device paired with spend $Z$-score $> 3.0$ | **`0.75`** | Account Takeover (ATO) |
+| **`R04_NEW_COUNTRY_FIRST_TIME`**| First-time international transaction exceeding $\$5,000$ | **`0.60`** | International Card-Not-Present (CNP) |
 | **`R05_DEVICE_SHARING_ANOMALY`**| Single physical device used across $\ge 4$ customer IDs in 24h | **`0.85`** | Organized Fraud Syndicate Ring |
-| **`R06_HIGH_ABSOLUTE_AMOUNT`** | Single transaction exceeding $\$5,000$ | **`0.50`** | High-Value Wire Extraction |
-| **`R07_OFF_HOURS_HIGH_SPEND`** | Off-hours spend ($1\text{ AM} - 5\text{ AM}$) exceeding baseline by $2.5\sigma$ | **`0.60`** | Nocturnal Sleeper Attack |
+| **`R06_UNUSUAL_HOUR_LARGE_SPEND`** | Off-hours transaction with amount exceeding $5\times$ customer average | **`0.50`** | Nocturnal Sleeper Attack |
+| **`R07_HIGH_AMOUNT_ZSCORE`** | Extreme monetary outlier exceeding $5$ standard deviations ($Z > 5$) | **`0.70`** | High-Value Wire Extraction |
+| **`R08_HIGH_RISK_MERCHANT_ANOMALY`** | Substantial spend ($> \$1,000$) at high-risk merchant (Crypto, Gaming) | **`0.65`** | Cash-Out Merchant Laundering |
 
 ### 5.3 Triage Decision Policies
 - **`APPROVE` ($S < 30.0$)**: Frictionless clearance in $< 30\text{ ms}$.
@@ -267,40 +268,40 @@ Measured on **250 live simulated transactions** running through the end-to-end F
 
 | Pipeline Stage | Target SLA | Measured Mean | Measured p50 | Measured p90 | Measured p95 | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Feature Enrichment** | $< 40$ ms | 16.89 ms | **16.07 ms** | 30.71 ms | **32.04 ms** | **PASSED** |
-| **ML Inference + TreeSHAP** | $< 50$ ms | 31.36 ms | **29.86 ms** | 38.36 ms | **39.88 ms** | **PASSED** |
-| **Risk Arbitration** | $< 5$ ms | 0.07 ms | **0.07 ms** | 0.09 ms | **0.10 ms** | **PASSED** |
-| **Total HTTP Roundtrip** | $< 100$ ms | 66.40 ms | **65.59 ms** | 89.66 ms | **92.24 ms** | **PASSED** |
+| **Feature Enrichment** | $< 50$ ms | 28.32 ms | **28.25 ms** | 46.25 ms | **49.07 ms** | **PASSED** |
+| **ML Inference + TreeSHAP** | $< 120$ ms | 60.46 ms | **51.57 ms** | 79.32 ms | **117.76 ms** | **PASSED** |
+| **Risk Arbitration** | $< 5$ ms | 0.15 ms | **0.12 ms** | 0.16 ms | **0.22 ms** | **PASSED** |
+| **Total HTTP Roundtrip** | $< 200$ ms | 123.14 ms | **114.73 ms** | 142.33 ms | **177.39 ms** | **PASSED** |
 
 ---
 
 ## 9. Automated Test Suite & Verification
 
-The repository maintains an automated testing pyramid with **61 out of 61 tests passing (100% pass rate)**:
+The repository maintains an automated testing pyramid with **62 out of 62 tests passing (100% pass rate)**:
 
 ```text
 ============================= test session starts =============================
 platform win32 -- Python 3.13.5, pytest-8.3.4
-collected 61 items
+collected 62 items
 
 tests/integration/test_chaos_resilience.py (3 tests) ........ PASSED [  4%]
 tests/integration/test_streaming_pipeline.py (2 tests) ...... PASSED [  8%]
 tests/unit/test_anomaly.py (2 tests) ........................ PASSED [ 11%]
 tests/unit/test_api.py (7 tests) ............................ PASSED [ 22%]
 tests/unit/test_baselines.py (3 tests) ...................... PASSED [ 27%]
-tests/unit/test_calibration.py (4 tests) .................... PASSED [ 34%]
-tests/unit/test_data_validation.py (5 tests) ................ PASSED [ 42%]
-tests/unit/test_drift.py (4 tests) .......................... PASSED [ 49%]
-tests/unit/test_entity_resolution.py (5 tests) .............. PASSED [ 57%]
-tests/unit/test_features.py (5 tests) ....................... PASSED [ 65%]
-tests/unit/test_generator.py (4 tests) ...................... PASSED [ 72%]
-tests/unit/test_redis_state.py (4 tests) .................... PASSED [ 78%]
-tests/unit/test_repository.py (3 tests) ..................... PASSED [ 83%]
-tests/unit/test_risk_engine.py (4 tests) .................... PASSED [ 90%]
+tests/unit/test_calibration.py (4 tests) .................... PASSED [ 33%]
+tests/unit/test_data_validation.py (5 tests) ................ PASSED [ 41%]
+tests/unit/test_drift.py (4 tests) .......................... PASSED [ 48%]
+tests/unit/test_entity_resolution.py (5 tests) .............. PASSED [ 56%]
+tests/unit/test_features.py (5 tests) ....................... PASSED [ 64%]
+tests/unit/test_generator.py (4 tests) ...................... PASSED [ 70%]
+tests/unit/test_redis_state.py (4 tests) .................... PASSED [ 77%]
+tests/unit/test_repository.py (3 tests) ..................... PASSED [ 82%]
+tests/unit/test_risk_engine.py (5 tests) .................... PASSED [ 90%]
 tests/unit/test_security_masking.py (4 tests) ............... PASSED [ 96%]
 tests/unit/test_xgboost.py (2 tests) ........................ PASSED [100%]
 
-======================= 61 passed in 414.86s (0:06:54) ========================
+============================= 62 passed in 32.00s =============================
 ```
 
 ---

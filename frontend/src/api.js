@@ -3,7 +3,9 @@
  */
 
 const API_BASE = import.meta.env.VITE_API_URL || 
-  (typeof window !== 'undefined' && window.location.port === '5173' ? 'http://localhost:8000/api/v1' : '/api/v1');
+  (typeof window !== 'undefined' && ['5173', '5174', '5175', '3000', '4173'].includes(window.location.port) 
+    ? 'http://localhost:8000/api/v1' 
+    : '/api/v1');
 
 export async function fetchHealth() {
   try {

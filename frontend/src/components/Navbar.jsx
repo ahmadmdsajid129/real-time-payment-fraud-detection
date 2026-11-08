@@ -1,7 +1,7 @@
 import React from 'react';
-import { ShieldAlert, Activity, Database, Cpu, ExternalLink, Zap } from 'lucide-react';
+import { ShieldAlert, Database, Cpu, ExternalLink, Zap } from 'lucide-react';
 
-export default function Navbar({ health, isStreaming }) {
+export default function Navbar({ health }) {
   return (
     <header className="sticky top-0 z-40 w-full border-b border-gray-800 bg-[#0a0d14]/90 backdrop-blur-md px-6 py-3.5">
       <div className="max-w-7xl mx-auto flex items-center justify-between">
@@ -48,7 +48,7 @@ export default function Navbar({ health, isStreaming }) {
           {/* External links */}
           <div className="flex items-center space-x-2 pl-2 border-l border-gray-800">
             <a
-              href="http://localhost:8000/docs"
+              href="/docs"
               target="_blank"
               rel="noreferrer"
               className="flex items-center space-x-1 text-xs text-gray-400 hover:text-white transition-colors"
@@ -57,7 +57,7 @@ export default function Navbar({ health, isStreaming }) {
               <ExternalLink className="w-3 h-3" />
             </a>
             <a
-              href="http://localhost:8000/metrics"
+              href="/metrics"
               target="_blank"
               rel="noreferrer"
               className="flex items-center space-x-1 text-xs text-gray-400 hover:text-white transition-colors"

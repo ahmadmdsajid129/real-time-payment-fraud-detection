@@ -83,6 +83,7 @@ class TransactionDetailResponse(BaseModel):
     inference_latency_ms: Optional[float] = None
     triggered_rules: List[Dict[str, Any]] = []
     shap_positive_drivers: List[Dict[str, Any]] = []
+    shap_negative_drivers: List[Dict[str, Any]] = []
 
 
 # -----------------------------------------------------------------------------

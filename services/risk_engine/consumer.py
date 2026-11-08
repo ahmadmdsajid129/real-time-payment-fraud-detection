@@ -9,8 +9,12 @@ from datetime import datetime, timezone
 import json
 import logging
 import os
+import sys
 import time
 from typing import Dict, Any, Optional
+
+# Ensure repository root is on sys.path
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../../")))
 
 from database.connection import get_db_context, init_db
 from database.repository import FraudRepository
@@ -72,10 +76,7 @@ class RiskDecisionWorker:
             features=features,
         )
 
-        triggered_rules_serialized = [
-            {"rule_id": r.rule_id, "name": r.rule_name, "severity": r.severity, "weight": r.weight}
-            for r in decision.triggered_rules
-        ]
+        triggered_rules_serialized = [r.model_dump() for r in decision.triggered_rules]
 
         # 2. Database Persistence (PostgreSQL / SQLite fallback)
         try:

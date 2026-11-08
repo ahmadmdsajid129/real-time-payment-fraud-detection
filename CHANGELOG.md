@@ -7,6 +7,39 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.1.0] - 2026-11-08
+
+### Fixed
+- **Risk Engine Consumer Rule Serialization**:
+  - Replaced manual dictionary reconstruction referencing non-existent `rule_id` and `rule_name` with Pydantic `[r.model_dump() for r in decision.triggered_rules]`, resolving runtime `AttributeError` during high-risk streaming consumption.
+- **Financial Cost Model Loss Persistence**:
+  - Added explicit `cost_of_false_negative` and `cost_of_false_positive` outputs to `FinancialCostModel.compute_expected_costs()`, ensuring repository saves estimated financial impact instead of default `0.00`.
+- **Streaming Producer CLI & Synthetic Generator**:
+  - Fixed generator class name (`SyntheticTransactionGenerator` $\to$ `TransactionGenerator`), constructor parameters, and scenario enum parsing.
+  - Added deterministic default timestamps and IDs for `generate_single_transaction()`.
+  - Added SHA-256 idempotency key generation via `IdempotencyHasher` in `services/transaction_generator/producer.py`.
+- **Feature Extraction & Coordinate Null-Safety**:
+  - Added null guards (`float(val or 0.0)`) for `lat` and `lon` across `redis_state.py`, `feature_service/consumer.py`, and `feature_extractor.py`, eliminating `TypeError` on missing coordinates.
+- **Explainability & API Schema Alignment**:
+  - Added missing `shap_negative_drivers` field to `TransactionDetailResponse` schema and route serialization.
+  - Robustified `get_transaction_explanation` to safely parse feature attributions from dictionaries or tuples.
+  - Guarded customer profile 1-hour window calculation against future timestamp drift (`0.0 <= delta <= 3600.0`).
+- **Database Repository Latency KPI**:
+  - Fixed timestamp column query (`Prediction.created_at`) when computing measured p95 inference latency in `FraudRepository.get_summary_metrics()`.
+  - Eliminated hardcoded `12.4` and `14.5` latencies in backend summary and dashboard KPI cards.
+- **Frontend Dashboard & Attack Simulator**:
+  - Pre-seeded baseline transactions for Impossible Travel (NYC $\to$ Tokyo) and Account Takeover (known device $\to$ unknown device) to guarantee deterministic rule firing on cold-start customers.
+  - Added Vite proxy config for `/api` and dynamic host/port detection (`['5173', '5174', '5175', '3000', '4173']`) in `frontend/src/api.js`.
+  - Added `PENDING` decision status badge in `TransactionTable.jsx` and eliminated hardcoded `18.2ms` fallback.
+  - Cleaned unused imports and connected active scenario spinner feedback in `SimulatorBar.jsx`.
+
+### Added
+- Automated unit test verifying `TriggeredRule` serialization via `.model_dump()` in `tests/unit/test_risk_engine.py`.
+- Automated unit test asserting `cost_of_false_negative` and `cost_of_false_positive` keys in `test_financial_cost_model`.
+- `.oxlintignore` configuration ignoring build bundles in `frontend/`.
+
+---
+
 ## [1.0.0] - 2026-10-02
 
 ### Added

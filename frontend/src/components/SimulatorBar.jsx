@@ -29,7 +29,7 @@ export default function SimulatorBar({ onInject, isAutoStreaming, onToggleAutoSt
           disabled={isSimulating}
           className="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-gray-900 border border-emerald-500/30 text-emerald-400 text-xs font-medium hover:bg-emerald-500/10 hover:border-emerald-500 transition-all disabled:opacity-50"
         >
-          <Coffee className="w-3.5 h-3.5" />
+          {activeScenario === 'normal' ? <RotateCw className="w-3.5 h-3.5 animate-spin" /> : <Coffee className="w-3.5 h-3.5" />}
           <span>Normal Spend ($4.50)</span>
         </button>
 
@@ -39,7 +39,7 @@ export default function SimulatorBar({ onInject, isAutoStreaming, onToggleAutoSt
           disabled={isSimulating}
           className="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-gray-900 border border-amber-500/30 text-amber-400 text-xs font-medium hover:bg-amber-500/10 hover:border-amber-500 transition-all disabled:opacity-50"
         >
-          <FastForward className="w-3.5 h-3.5" />
+          {activeScenario === 'velocity' ? <RotateCw className="w-3.5 h-3.5 animate-spin" /> : <FastForward className="w-3.5 h-3.5" />}
           <span>Velocity Burst (5x)</span>
         </button>
 
@@ -49,7 +49,7 @@ export default function SimulatorBar({ onInject, isAutoStreaming, onToggleAutoSt
           disabled={isSimulating}
           className="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-gray-900 border border-blue-500/30 text-blue-400 text-xs font-medium hover:bg-blue-500/10 hover:border-blue-500 transition-all disabled:opacity-50"
         >
-          <Globe className="w-3.5 h-3.5" />
+          {activeScenario === 'travel' ? <RotateCw className="w-3.5 h-3.5 animate-spin" /> : <Globe className="w-3.5 h-3.5" />}
           <span>Impossible Travel (NYC→TYO)</span>
         </button>
 
@@ -59,7 +59,7 @@ export default function SimulatorBar({ onInject, isAutoStreaming, onToggleAutoSt
           disabled={isSimulating}
           className="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-gray-900 border border-red-500/30 text-red-400 text-xs font-medium hover:bg-red-500/10 hover:border-red-500 transition-all disabled:opacity-50"
         >
-          <AlertOctagon className="w-3.5 h-3.5" />
+          {activeScenario === 'ato' ? <RotateCw className="w-3.5 h-3.5 animate-spin" /> : <AlertOctagon className="w-3.5 h-3.5" />}
           <span>Account Takeover ($9,450)</span>
         </button>
 

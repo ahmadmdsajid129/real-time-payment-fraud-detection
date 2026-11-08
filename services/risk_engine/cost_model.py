@@ -48,4 +48,6 @@ class FinancialCostModel:
             "expected_cost_approve": round(expected_approve_cost, 2),
             "expected_cost_review": round(expected_review_cost, 2),
             "expected_cost_block": round(expected_block_cost, 2),
+            "cost_of_false_negative": round(expected_approve_cost, 2),
+            "cost_of_false_positive": round(expected_block_cost, 2),
         }

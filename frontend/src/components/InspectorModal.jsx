@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, ShieldAlert, ShieldCheck, AlertTriangle, ArrowRight, UserCheck, CheckCircle2, Sliders, Activity, Info } from 'lucide-react';
+import { X, ShieldAlert, AlertTriangle, UserCheck, CheckCircle2, Sliders, Activity } from 'lucide-react';
 import { fetchExplanation, fetchCustomerProfile, submitFeedback } from '../api';
 
 export default function InspectorModal({ txn, onClose, onFeedbackSubmitted }) {
@@ -44,7 +44,7 @@ export default function InspectorModal({ txn, onClose, onFeedbackSubmitted }) {
   const rules = Array.isArray(rawRules)
     ? rawRules.map(r => {
         if (typeof r === 'object' && r !== null) {
-          return r.name || r.rule_name || r.rule_id || JSON.stringify(r);
+          return r.rule_code || r.name || r.rule_name || r.rule_id || r.description || JSON.stringify(r);
         }
         return String(r);
       })

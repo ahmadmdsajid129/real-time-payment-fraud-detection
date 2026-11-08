@@ -1,5 +1,5 @@
 import React from 'react';
-import { DollarSign, ShieldCheck, AlertTriangle, ShieldX, Clock, TrendingUp } from 'lucide-react';
+import { DollarSign, ShieldCheck, ShieldX, Clock, TrendingUp } from 'lucide-react';
 
 export default function KpiCards({ summary }) {
   const totalVolume = Number(summary?.total_volume_usd || 0).toLocaleString('en-US', {
@@ -11,7 +11,10 @@ export default function KpiCards({ summary }) {
   const totalTxns = Number(summary?.total_transactions || 0).toLocaleString();
   const blockRate = Number(summary?.fraud_block_rate_pct || 0).toFixed(2);
   const avgScore = Number(summary?.average_risk_score || 0).toFixed(1);
-  const p95Latency = Number(summary?.p95_latency_ms || 14.5).toFixed(1);
+  const p95Val = summary?.p95_latency_ms;
+  const p95Latency = p95Val !== undefined && p95Val !== null && !isNaN(Number(p95Val)) && Number(p95Val) > 0
+    ? Number(p95Val).toFixed(1)
+    : '—';
 
   const approvedCount = summary?.decisions?.approved || 0;
   const reviewCount = summary?.decisions?.review || 0;
@@ -92,7 +95,7 @@ export default function KpiCards({ summary }) {
           </div>
         </div>
         <div className="text-2xl font-bold font-mono text-cyan-400 tracking-tight">
-          {p95Latency} <span className="text-xs text-gray-400">ms</span>
+          {p95Latency} {p95Latency !== '—' && <span className="text-xs text-gray-400">ms</span>}
         </div>
         <div className="flex items-center space-x-1 mt-2 text-xs text-cyan-400/80 font-mono">
           <span>Target SLA: &lt; 80ms</span>

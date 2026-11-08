@@ -47,7 +47,7 @@ def main():
 
     os.makedirs(args.output_dir, exist_ok=True)
 
-    print(f"[*] Loading feature dataset from {args.features-input if hasattr(args, 'features-input') else args.features_input}...")
+    print(f"[*] Loading feature dataset from {args.features_input}...")
     df = pd.read_parquet(args.features_input)
 
     # 1. Temporal Split

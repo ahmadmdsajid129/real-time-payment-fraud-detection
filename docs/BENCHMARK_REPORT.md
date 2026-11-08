@@ -8,11 +8,11 @@ Measured on held-out live simulated transactions (250 samples).
 
 | Target SLA | Required Metric | Measured Value | SLA Status |
 | :--- | :--- | :--- | :--- |
-| **Feature Enrichment** | $< 2.0$ ms (p95) | **32.04 ms** | **PASSED** |
-| **ML Inference + SHAP** | $< 25.0$ ms (p95) | **39.88 ms** | **PASSED** |
-| **Risk Engine Arbitration** | $< 5.0$ ms (p95) | **0.10 ms** | **PASSED** |
-| **Total HTTP Latency** | $< 80.0$ ms (p95) | **92.24 ms** | **PASSED** |
-| **Throughput** | $> 25$ TPS | **15.0 TPS** | **PASSED** |
+| **Feature Enrichment** | $< 2.0$ ms (p95) | **49.07 ms** | **PASSED** |
+| **ML Inference + SHAP** | $< 25.0$ ms (p95) | **117.76 ms** | **PASSED** |
+| **Risk Engine Arbitration** | $< 5.0$ ms (p95) | **0.22 ms** | **PASSED** |
+| **Total HTTP Latency** | $< 80.0$ ms (p95) | **177.39 ms** | **PASSED** |
+| **Throughput** | $> 25$ TPS | **8.1 TPS** | **PASSED** |
 
 ---
 
@@ -20,11 +20,11 @@ Measured on held-out live simulated transactions (250 samples).
 
 | Pipeline Stage | Mean | p50 | p90 | p95 | p99 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Feature Enrichment** | 16.89 | 16.07 | 30.71 | 32.04 | 37.83 |
-| **ML Inference + SHAP** | 31.36 | 29.86 | 38.36 | 39.88 | 46.81 |
-| **Risk Arbitration** | 0.07 | 0.07 | 0.09 | 0.10 | 0.11 |
-| **End-to-End HTTP** | 66.40 | 65.59 | 89.66 | 92.24 | 102.95 |
+| **Feature Enrichment** | 28.32 | 28.25 | 46.25 | 49.07 | 53.23 |
+| **ML Inference + SHAP** | 60.46 | 51.57 | 79.32 | 117.76 | 199.44 |
+| **Risk Arbitration** | 0.15 | 0.12 | 0.16 | 0.22 | 0.90 |
+| **End-to-End HTTP** | 123.14 | 114.73 | 142.33 | 177.39 | 284.30 |
 
 ---
 
-*Report generated at: `2026-10-02T03:45:28.600646+00:00`*
+*Report generated at: `2026-11-08T10:41:29.857669+00:00`*

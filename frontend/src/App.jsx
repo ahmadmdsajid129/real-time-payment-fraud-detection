@@ -48,7 +48,6 @@ export default function App() {
   // Scenario Injection Handlers
   const handleInjectScenario = async (scenarioType) => {
     setIsSimulating(true);
-    const now = new Date().toISOString();
     const nonce = Math.floor(Math.random() * 10000);
 
     let payload;
@@ -82,6 +81,21 @@ export default function App() {
         break;
 
       case 'travel':
+        // Pre-seed baseline transaction in New York so impossible travel velocity triggers R01
+        await scoreTransaction({
+          transaction_id: `TXN-TRAVEL-INIT-${Date.now()}`,
+          customer_id: 'CUST-EXP-088',
+          amount: 45.00,
+          currency: 'USD',
+          country: 'US',
+          city: 'New York',
+          lat: 40.7128,
+          lon: -74.0060,
+          device_id: 'DEV-US-HOME',
+          payment_method: 'credit_card',
+          idempotency_key: `idemp-travel-init-${Date.now()}`
+        }).catch(() => {});
+
         payload = {
           transaction_id: `TXN-TRAVEL-${Date.now()}`,
           customer_id: 'CUST-EXP-088',
@@ -98,6 +112,21 @@ export default function App() {
         break;
 
       case 'ato':
+        // Pre-seed baseline transaction on known device so new device anomaly triggers R03
+        await scoreTransaction({
+          transaction_id: `TXN-ATO-INIT-${Date.now()}`,
+          customer_id: 'CUST-LEGIT-500',
+          amount: 35.00,
+          currency: 'USD',
+          country: 'US',
+          city: 'New York',
+          lat: 40.7128,
+          lon: -74.0060,
+          device_id: 'DEV-USER-IPHONE',
+          payment_method: 'credit_card',
+          idempotency_key: `idemp-ato-init-${Date.now()}`
+        }).catch(() => {});
+
         payload = {
           transaction_id: `TXN-ATO-${Date.now()}`,
           customer_id: 'CUST-LEGIT-500',
@@ -105,6 +134,8 @@ export default function App() {
           currency: 'USD',
           country: 'US',
           city: 'Miami',
+          lat: 25.7617,
+          lon: -80.1918,
           device_id: 'DEV-NEW-UNKNOWN-X',
           payment_method: 'credit_card',
           idempotency_key: `idemp-ato-${Date.now()}`

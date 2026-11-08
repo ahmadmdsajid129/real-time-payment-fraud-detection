@@ -364,6 +364,21 @@ class FraudRepository:
             self.session.query(func.sum(Transaction.amount)).scalar() or 0.0
         )
 
+        latencies = [
+            float(r[0])
+            for r in self.session.query(Prediction.inference_latency_ms)
+            .filter(Prediction.inference_latency_ms.isnot(None))
+            .order_by(desc(Prediction.created_at))
+            .limit(1000)
+            .all()
+        ]
+        if latencies:
+            latencies.sort()
+            idx = min(int(0.95 * len(latencies)), len(latencies) - 1)
+            p95_latency = round(latencies[idx], 2)
+        else:
+            p95_latency = 0.0
+
         return {
             "total_transactions": total_txns,
             "total_volume_usd": float(total_amount),
@@ -372,4 +387,5 @@ class FraudRepository:
             "blocked_count": total_blocked,
             "fraud_block_rate": round(total_blocked / total_txns * 100, 2) if total_txns > 0 else 0.0,
             "average_risk_score": round(float(avg_score), 2),
+            "p95_latency_ms": p95_latency,
         }

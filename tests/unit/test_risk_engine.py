@@ -107,5 +107,24 @@ def test_financial_cost_model():
     costs = cost_model.compute_expected_costs(amount=1000.0, calibrated_prob=0.80)
     # Approve cost: 0.8 * (1000 + 25) = 820.0
     assert costs["expected_cost_approve"] == 820.0
+    assert costs["cost_of_false_negative"] == 820.0
     # Block cost: (1 - 0.8) * 35 = 7.0
     assert costs["expected_cost_block"] == 7.0
+    assert costs["cost_of_false_positive"] == 7.0
+
+
+def test_triggered_rule_serialization_model_dump():
+    """Verify that TriggeredRule serializes seamlessly with model_dump for risk consumer persistence."""
+    rule_engine = RuleEngine()
+    features = {
+        "impossible_travel": 1,
+        "travel_speed_kmh": 1200.0,
+        "geo_distance_km": 3000.0,
+    }
+    _, rules = rule_engine.evaluate(features)
+    assert len(rules) > 0
+    serialized = [r.model_dump() for r in rules]
+    assert isinstance(serialized, list)
+    assert "rule_code" in serialized[0]
+    assert "severity_penalty" in serialized[0]
+    assert "category" in serialized[0]

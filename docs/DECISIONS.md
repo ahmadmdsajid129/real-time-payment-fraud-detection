@@ -14,6 +14,8 @@
 - [ADR-008: Inclusion of Unsupervised Anomaly Detection (Isolation Forest)](#adr-008-inclusion-of-unsupervised-anomaly-detection-isolation-forest)
 - [ADR-009: Adoption of TreeSHAP for Real-Time Decision Attribution](#adr-009-adoption-of-treeshap-for-real-time-decision-attribution)
 - [ADR-010: Idempotency Key Design and Deduplication Strategy](#adr-010-idempotency-key-design-and-deduplication-strategy)
+- [ADR-011: Pydantic Contract Serialization and Explicit Cost Alignment](#adr-011-pydantic-contract-serialization-and-explicit-cost-alignment)
+- [ADR-012: Attack Simulator Baseline Pre-Seeding for Heuristic Trigger Reliability](#adr-012-attack-simulator-baseline-pre-seeding-for-heuristic-trigger-reliability)
 
 ---
 
@@ -114,3 +116,24 @@
 - **Alternatives Considered**: Relying solely on database unique key exceptions (causes unnecessary database load and connection pool contention).
 - **Tradeoffs**: Additional Redis lookup per transaction ($< 0.5$ ms).
 - **Consequences**: The system is completely safe against duplicate message replays.
+
+---
+
+### ADR-011: Pydantic Contract Serialization and Explicit Cost Alignment
+- **Context**: The streaming risk consumer persisted triggered rules and expected loss estimates into PostgreSQL/SQLite. Discrepancies between model attribute access (`r.rule_id` vs Pydantic model fields) and missing dictionary keys (`cost_of_false_negative`/`cost_of_false_positive`) caused runtime attribute errors and zeroed cost columns.
+- **Decision**: Enforce Pydantic `.model_dump()` serialization across all rule models and explicitly export `cost_of_false_negative` and `cost_of_false_positive` from the financial cost model.
+- **Reason**: Guarantees zero schema mismatches between in-memory rule models and database JSON columns; ensures database records capture accurate dollar loss projections.
+- **Alternatives Considered**: Ad-hoc dictionary comprehension mapping (error-prone when schema fields change).
+- **Tradeoffs**: Negligible microseconds overhead for Pydantic serialization.
+- **Consequences**: Seamless end-to-end database persistence across both streaming consumers and REST endpoints.
+
+---
+
+### ADR-012: Attack Simulator Baseline Pre-Seeding for Heuristic Trigger Reliability
+- **Context**: When triggering attack simulations (Impossible Travel or Account Takeover) in the frontend dashboard, synthetic customer IDs without prior history default to cold-start baselines (`speed = 0.0 km/h`, `is_new_device = 0`, `customer_amount_zscore = 0.0`), preventing rules R01 and R03 from firing on the first click.
+- **Decision**: In the frontend attack simulator, pre-seed a legitimate baseline transaction immediately prior to the attack transaction payload.
+- **Reason**: Ensures realistic kinematic and behavioral delta calculations (e.g. NYC $\to$ Tokyo across short time delta yields $> 900$ km/h; known device baseline followed by unknown device yields high z-score and new device flag).
+- **Alternatives Considered**: Modifying cold-start defaults in the backend (violates statistical integrity and corrupts cold-start customer modeling).
+- **Tradeoffs**: Requires two sequential API calls when simulating attack vectors from the dashboard.
+- **Consequences**: Attack simulator reliably demonstrates rule arbitration and high-risk triage without altering production backend feature logic.
+

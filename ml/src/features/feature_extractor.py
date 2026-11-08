@@ -63,8 +63,8 @@ class FeatureExtractor:
         if not isinstance(ts, pd.Timestamp):
             ts = pd.to_datetime(ts)
         amount = float(current_txn["amount"])
-        lat = float(current_txn["lat"])
-        lon = float(current_txn["lon"])
+        lat = float(current_txn.get("lat") or 0.0)
+        lon = float(current_txn.get("lon") or 0.0)
         device_id = str(current_txn["device_id"])
         country = str(current_txn["country"])
         city = str(current_txn["city"])

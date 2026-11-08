@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ShieldCheck, AlertTriangle, ShieldX, Search, Filter, Eye, ArrowUpRight, Smartphone, MapPin } from 'lucide-react';
+import { ShieldCheck, AlertTriangle, ShieldX, Search, Eye, Smartphone, MapPin, Clock } from 'lucide-react';
 
 export default function TransactionTable({ transactions, selectedTxn, onSelectTxn, activeFilter, onFilterChange }) {
   const [searchTerm, setSearchTerm] = useState('');
@@ -27,10 +27,16 @@ export default function TransactionTable({ transactions, selectedTxn, onSelectTx
           </span>
         );
       case 'BLOCK':
-      default:
         return (
           <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-red-500/10 text-red-400 border border-red-500/20 animate-pulse-slow">
             <ShieldX className="w-3 h-3 mr-1" /> BLOCK
+          </span>
+        );
+      case 'PENDING':
+      default:
+        return (
+          <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-gray-700/30 text-gray-400 border border-gray-700/50">
+            <Clock className="w-3 h-3 mr-1" /> {decision || 'PENDING'}
           </span>
         );
     }
@@ -116,7 +122,7 @@ export default function TransactionTable({ transactions, selectedTxn, onSelectTx
                   style: 'currency',
                   currency: t.currency || 'USD'
                 });
-                const totalLatency = Number(t.latency_breakdown_ms?.total || t.latency_ms || 18.2);
+                const latencyVal = t.latency_breakdown_ms?.total ?? t.latency_ms ?? t.processing_time_ms ?? t.inference_latency_ms ?? null;
 
                 return (
                   <tr
@@ -155,7 +161,7 @@ export default function TransactionTable({ transactions, selectedTxn, onSelectTx
                     </td>
                     <td className="py-3 px-4 text-gray-400 font-mono">
                       <span className="px-1.5 py-0.5 rounded bg-gray-900 border border-gray-800 text-[10px]">
-                        {totalLatency.toFixed(1)}ms
+                        {latencyVal !== null && !isNaN(Number(latencyVal)) ? `${Number(latencyVal).toFixed(1)}ms` : '—'}
                       </span>
                     </td>
                     <td className="py-3 px-4 text-right">

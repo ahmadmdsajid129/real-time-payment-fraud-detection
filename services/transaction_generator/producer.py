@@ -8,10 +8,17 @@ import argparse
 from datetime import datetime, timezone
 import json
 import logging
+import os
+import sys
 import time
 from typing import Dict, Any, Optional
 
-from ml.src.data.synthetic_generator import SyntheticTransactionGenerator
+# Ensure repository root is on sys.path
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../../")))
+
+from ml.src.data.synthetic_generator import TransactionGenerator
+from ml.src.data.schemas import FraudScenario
+from services.security.masking import IdempotencyHasher
 from services.streaming_client import StreamProducer
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(name)s: %(message)s")
@@ -24,14 +31,28 @@ class TransactionStreamProducer:
     def __init__(self, topic: str = "transactions.raw", producer: Optional[StreamProducer] = None):
         self.topic = topic
         self.producer = producer or StreamProducer()
-        self.generator = SyntheticTransactionGenerator(n_customers=500, n_merchants=50, random_state=42)
+        self.generator = TransactionGenerator(seed=42)
+        self.generator.generate_population(num_customers=500, num_merchants=50)
 
     def produce_single_transaction(self, scenario: Optional[str] = None) -> Dict[str, Any]:
         """Generates and emits a single transaction."""
-        txn = self.generator.generate_single_transaction(scenario=scenario)
+        force_scen = None
+        if scenario:
+            scen_upper = scenario.upper().replace("-", "_").replace(" ", "_")
+            for fs in FraudScenario:
+                if fs.name == scen_upper or fs.value == scen_upper or fs.value == scenario:
+                    force_scen = fs
+                    break
+
+        txn = self.generator.generate_single_transaction(force_scenario=force_scen)
+        ts_str = txn.timestamp.isoformat()
+        idemp_key = IdempotencyHasher.generate_key(txn.customer_id, float(txn.amount), ts_str)
+        pm_val = txn.payment_method.value if hasattr(txn.payment_method, "value") else str(txn.payment_method)
+        scen_val = txn.scenario.value if txn.scenario else None
+
         payload = {
             "transaction_id": txn.transaction_id,
-            "timestamp": txn.timestamp.isoformat(),
+            "timestamp": ts_str,
             "customer_id": txn.customer_id,
             "merchant_id": txn.merchant_id,
             "amount": float(txn.amount),
@@ -41,11 +62,11 @@ class TransactionStreamProducer:
             "lat": float(txn.lat),
             "lon": float(txn.lon),
             "device_id": txn.device_id,
-            "payment_method": txn.payment_method,
+            "payment_method": pm_val,
             "ip_address": txn.ip_address,
-            "idempotency_key": txn.idempotency_key,
-            "ground_truth_fraud": txn.is_fraud,
-            "fraud_scenario": txn.fraud_scenario,
+            "idempotency_key": idemp_key,
+            "ground_truth_fraud": bool(txn.is_fraud),
+            "fraud_scenario": scen_val,
         }
 
         # Keyed by customer_id for partition affinity
@@ -56,7 +77,7 @@ class TransactionStreamProducer:
             txn.customer_id,
             txn.amount,
             txn.is_fraud,
-            txn.fraud_scenario or "normal",
+            scen_val or "normal",
         )
         return payload
 

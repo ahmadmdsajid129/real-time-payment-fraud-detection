@@ -8,8 +8,12 @@ computes SHAP local explanations, and publishes to `transactions.predictions`.
 import json
 import logging
 import os
+import sys
 import time
 from typing import Dict, Any, List, Optional
+
+# Ensure repository root is on sys.path
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../../")))
 
 import joblib
 import numpy as np
